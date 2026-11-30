@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import hs from '../data/home-survey.json';
+
+// Which questions to chart, grouped into sections. Personal questions are never shown (see api/home-results.php).
+const PRIVATE = ['consent', 'who', 'postcode', 'ward', 'contactMe', 'benefits', 'age', 'gender', 'ethnicity', 'english', 'work', 'more', 'bbSpeed'];
+const steps: any[] = hs.steps;
+const sections = steps
+  .map((s) => ({ title: s.title.replace(' (optional)', ''), questions: s.questions.filter((q: any) => !PRIVATE.includes(q.id) && q.id !== 'bestHelp' && ['single', 'multi', 'matrix'].includes(q.type)) }))
+  .filter((s) => s.questions.length && s.title !== 'Before you start');
+const meta = Object.fromEntries(steps.flatMap((s) => s.questions).map((q: any) => [q.id, { q: q.q, type: q.type, options: q.options, rows: q.rows, cols: q.cols }]));
+---
+<Base title="Home survey results" description="Live results from the Access:Hull home connectivity survey: broadband, mobile signal and devices in Hull homes. Totals only, and groups of fewer than 10 homes are not shown.">
+
+  <section class="st-hero" aria-labelledby="hr-h">
+    <div class="ah-in">
+      <p class="ah-eyebrow"><span class="live-dot" aria-hidden="true"></span> Live results</p>
+      <h1 id="hr-h">How connected are Hull's homes?</h1>
+      <p class="lead">Results from our home connectivity survey, updated as people take part. Totals only: no one can be identified, and nothing is shown for fewer than 10 homes.</p>
+      <div class="ah-btns"><a class="btn btn-p" href="/home-survey/">Take the survey</a></div>
+    </div>
+  </section>
+
+  <section class="ah-sec sr-sec" aria-label="Results">
+    <div class="ah-in">
+      <div class="hr-bar">
+        <label for="hr-ward">Show results for
+          <select id="hr-ward"><option value="">All of Hull</option></select>
+        </label>
+        <p class="sr-upd" id="hr-upd" aria-live="polite"></p>
+      </div>
+      <div class="sr-empty" id="hr-empty">
+        <h2>No responses yet</h2>
+        <p>Results will appear here once 10 homes have taken part.</p>
+        <a class="btn btn-p" href="/home-survey/">Take the survey</a>
+      </div>
+      <div id="hr-body" hidden>
+        <ul class="sr-kpis" id="hr-kpis"></ul>
+        <div class="sr-grid">
+          <div class="sr-card" id="hr-mapcard"><h2>Homes taking part by ward</h2><p class="sr-note">Wards with fewer than 10 homes are not shown.</p><svg class="sr-map" id="hr-map" role="img" aria-label="Map of home survey responses by ward"></svg><div class="sr-leg" id="hr-leg"></div></div>
+          <div class="sr-card" data-q="bestHelp"><h2>What would make the biggest difference</h2><p class="sr-note"></p><div class="sr-bars"></div></div>
+        </div>
+        {sections.map((s) => (
+          <>
+            <h2 class="hr-sec">{s.title}</h2>
+            <div class="sr-grid">
+              {s.questions.map((q: any) => (
+                <div class="sr-card" data-q={q.id}><h3>{q.q}</h3><p class="sr-note"></p><div class="sr-bars"></div></div>
+              ))}
+            </div>
+          </>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script slot="scripts" is:inline type="application/json" id="hr-meta" set:html={JSON.stringify(meta)}></script>
+  <script slot="scripts" is:inline src="/js/ward-data.js"></script>
+  <script slot="scripts" is:inline src="/js/home-survey-results.js"></script>
+</Base>

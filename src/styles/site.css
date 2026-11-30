@@ -978,3 +978,12 @@ html{scroll-padding-top:90px}
 @media (max-width:640px){.hs-summary{grid-template-columns:minmax(0,1fr)}.hs-summary dd{margin-bottom:8px}}
 .hs .steps-list li{flex-direction:column;text-align:center;font-size:11.5px;line-height:1.2;gap:4px}
 @media (max-width:640px){.hs .steps-list li{font-size:0}}
+
+/* Home survey results */
+.hr-bar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:22px}
+.hr-bar label{display:grid;gap:6px;font-weight:600;font-size:14.5px}
+.hr-bar select{font:500 15.5px var(--body);padding:10px 12px;border:2px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);min-width:240px}
+.hr-bar .sr-upd{margin:0}
+.hr-sec{font:800 24px/1.2 var(--display);margin:40px 0 16px}
+.sr-card h3{font:700 16.5px/1.35 var(--display);margin:0}
+.hr-sub{font-size:13px;font-weight:700;color:var(--muted);margin:8px 0 2px}
