@@ -1,5 +1,5 @@
-// Home connectivity survey (PREVIEW). Steps, "skip to" rules and checks only.
-// Nothing is sent: finishing shows the answers that would be saved.
+// Home connectivity survey: steps, "skip to" rules and checks, sent to /api/home-survey.php.
+// Answers are anonymous; contact details are only sent when someone asks to be contacted.
 (function(){
   const $=id=>document.getElementById(id);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -45,8 +45,8 @@
       const g=box.closest('.hs-q');if(!visible(g))continue;
       if(!box.querySelector('input:checked'))return err('Please answer: '+g.querySelector('.gl').firstChild.textContent,box.querySelector('input'));
     }
-    if(i===1&&!answer('postcode')&&!answer('ward'))return err('Please give your postcode or choose your area. Choose "Not sure" if you don’t know.',$('hs-postcode'));
-    if(i===1&&answer('postcode')&&!/^HU\s*\d{1,2}\s*\d[A-Z]{2}$/i.test(answer('postcode'))&&!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(answer('postcode')))return err('That postcode doesn’t look right. Please check it, or leave it blank and choose your area.',$('hs-postcode'));
+    if(i===1&&answer('postcode')&&!/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(answer('postcode')))return err('That postcode doesn’t look right. Please check it, or leave it blank.',$('hs-postcode'));
+    if(i===1&&!answer('ward'))return err('Please choose the area you live in. Choose "Not sure" if you don’t know.',$('hs-ward'));
     if(i===steps.length-1&&answer('contactMe')==='Yes, please'){
       if(!$('hs-name').value.trim())return err('Please tell us your first name so we know who to ask for.',$('hs-name'));
       if(!$('hs-phone').value.trim()&&!$('hs-email').value.trim())return err('Please give us a phone number or email so we can contact you.',$('hs-phone'));
@@ -65,19 +65,25 @@
   $('hs-prev').addEventListener('click',()=>{show(cur-1);toTop()});
   form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!['checkbox','radio'].includes(e.target.type)&&cur<steps.length-1){e.preventDefault();$('hs-next').click()}});
 
-  form.addEventListener('submit',e=>{
+  const email=document.body.dataset.email,phone=document.body.dataset.phone;
+  const reach=phone?`email ${email} or call ${phone}`:`email ${email}`;
+  function payload(){
+    const answers={};qs.forEach(el=>{const id=el.dataset.q;answers[id]=visible(el)?answer(id):(el.querySelector('.sv-matrix')?{}:el.querySelector('input[type=checkbox]')?[]:'')});
+    const wants=answers.contactMe==='Yes, please';
+    const help=wants?{firstName:$('hs-name').value.trim(),phone:$('hs-phone').value.trim(),email:$('hs-email').value.trim(),bestTime:$('hs-time').value,consent:$('hs-consent').checked}:null;
+    return {answers,help,'bot-field':form.elements['bot-field'].value};
+  }
+  form.addEventListener('submit',async e=>{
     e.preventDefault();
     for(let i=0;i<steps.length;i++){if(!check(i)){if(i!==cur){show(i);check(i)}return}}
-    const dl=$('hs-summary');dl.textContent='';
-    qs.filter(visible).forEach(el=>{
-      const a=answer(el.dataset.q);
-      const txt=Array.isArray(a)?a.join(', '):typeof a==='object'?Object.entries(a).map(([k,v])=>`${k}: ${v}`).join('; '):a;
-      if(!txt)return;
-      const dt=document.createElement('dt');dt.textContent=el.querySelector('.gl,label').firstChild.textContent.trim();
-      const dd=document.createElement('dd');dd.textContent=txt;dl.append(dt,dd);
-    });
+    const btn=$('hs-submit');btn.disabled=true;out.className='pq-out';out.textContent='Sending…';
+    const data=payload();let res=null;
+    try{const r=await fetch('/api/home-survey.php',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});res=await r.json()}catch(err){}
+    btn.disabled=false;
+    if(!res||!res.ok){out.className='pq-out err';out.textContent=res&&res.error==='busy'?'You’ve sent a few of these recently. Please try again in 10 minutes.':`We couldn’t send your answers. Please try again, or ${reach}.`;return}
     form.hidden=true;const d=$('hs-done');d.hidden=false;d.focus();toTop();
+    if(data.help)$('hs-done-p').textContent='Your answers have been saved, and we’ll be in touch within 5 working days.';
   });
-  $('hs-again').addEventListener('click',()=>{form.reset();applyRules();form.hidden=false;$('hs-done').hidden=true;show(0);toTop()});
+  $('hs-again').addEventListener('click',()=>{form.reset();applyRules();form.hidden=false;$('hs-done').hidden=true;$('hs-done-p').textContent='Your answers have been saved. They help us decide where devices, SIM cards and free sessions go first.';show(0);toTop()});
   applyRules();show(0);
 })();

@@ -117,8 +117,12 @@
       const sheets=[];const add=(name,rows,empty)=>sheets.push({name,rows:rows.length?rows:[{Note:empty}]});
       add('Summary by ward',sRows,'No survey responses yet');
       add('Survey responses',asRows(resp,cols),'No survey responses yet');
+      // Home connectivity survey: one column per question (one per row for grid questions)
+      let hsQ=[];try{hsQ=(await (await fetch('/api/home-survey.json')).json()).steps.flatMap(s=>s.questions)}catch(e){}
+      const hsRows=(d.home||[]).map(r=>{const o={'Submitted':fmtDate(r.submitted)};hsQ.forEach(q=>{if(q.type==='matrix')q.rows.forEach(row=>o[q.q.replace(/\.\.\.$/,'')+': '+row]=(r[q.id]||{})[row]||'');else o[q.q]=flat(r[q.id])});return o});
+      add('Home survey responses',hsRows,'No home survey responses yet');
       if(withContacts){
-        add('Help requests',asRows(d.help,{'Status':x=>x.status||'new','First name':'firstName','Phone':'phone','Email':'email','Best time':'bestTime','Language':'language','Support needs':'supportNeeds','Postcode':'postcode','Ward':'ward','Help wanted':'helpWith','Help preferred':'helpHow','Completed for':'completedFor','OK to share with partner':'shareWithPartner'}),'No help requests yet');
+        add('Help requests',asRows(d.help,{'From':x=>x.source||'Community survey','Status':x=>x.status||'new','First name':'firstName','Phone':'phone','Email':'email','Best time':'bestTime','Language':'language','Support needs':'supportNeeds','Postcode':'postcode','Ward':'ward','Help wanted':'helpWith','Help preferred':'helpHow','Completed for':'completedFor','OK to share with partner':'shareWithPartner'}),'No help requests yet');
         add('Partner questionnaires',formRows(d.forms.partner),'No partner questionnaires yet');
         add('Contact enquiries',formRows(d.forms.contact),'No enquiries yet');
         add('Device donations',formRows(d.forms['donate-a-device']),'No donation offers yet');
@@ -126,7 +130,7 @@
       const blob=new Blob([XL(sheets)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`access-hull-${withContacts?'all-data':'survey'}-${new Date().toISOString().slice(0,10)}.xlsx`;
       document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-      msg(`Downloaded. ${resp.length} survey response${resp.length===1?'':'s'}${withContacts?', plus help requests and form submissions':''}.`);
+      msg(`Downloaded. ${resp.length} community survey response${resp.length===1?'':'s'}, ${(d.home||[]).length} home survey response${(d.home||[]).length===1?'':'s'}${withContacts?', plus help requests and form submissions':''}.`);
     }catch(e){
       msg(e&&e.message==='signin'?'Your editor sign-in has expired. Sign in again at /admin/ and come back.':'Couldn’t create the spreadsheet. Please try again.');
     }

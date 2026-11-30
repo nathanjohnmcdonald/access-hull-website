@@ -15,6 +15,7 @@ try {
     ah_purge();
     $decode = fn(array $rows, string $time) => array_map(fn($r) => ['submitted' => $r[$time]] + json_decode($r['data'], true), $rows);
     $out = ['ok' => true, 'responses' => $decode($db->query('SELECT day, data FROM responses ORDER BY id')->fetchAll(PDO::FETCH_ASSOC), 'day')];
+    $out['home'] = $decode($db->query('SELECT day, data FROM home_responses ORDER BY id')->fetchAll(PDO::FETCH_ASSOC), 'day');
     if (!empty($in['contacts'])) {
         $out['help'] = $decode($db->query('SELECT created_at, data FROM help_requests ORDER BY id')->fetchAll(PDO::FETCH_ASSOC), 'created_at');
         foreach (['contact', 'partner', 'donate-a-device'] as $form) {

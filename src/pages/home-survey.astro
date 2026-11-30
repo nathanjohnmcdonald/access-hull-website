@@ -1,6 +1,5 @@
 ---
-// PREVIEW: home connectivity questionnaire. Not linked from the menu, hidden from search,
-// and answers are not sent anywhere yet. Questions live in src/data/home-survey.json.
+// Home connectivity survey. Questions live in src/data/home-survey.json; answers go to /api/home-survey.php.
 import Base from '../layouts/Base.astro';
 import hs from '../data/home-survey.json';
 import wards from '../data/wards.json';
@@ -16,9 +15,7 @@ const wardList = [...wards, ...sv.extra_wards];
 const total = steps.reduce((n, s) => n + s.questions.length, 0);
 const cond = (q: Q) => (q.showIf ? JSON.stringify(q.showIf) : undefined);
 ---
-<Base title="Home connectivity survey (preview)" noindex description="Preview of the Access:Hull home connectivity questionnaire: broadband, mobile signal and devices in Hull homes.">
-
-  <div class="hs-banner" role="note"><div class="ah-in"><b>Preview only.</b> This survey isn't live yet and answers aren't saved. It's here so we can check the questions and how it feels to fill in.</div></div>
+<Base title="Home connectivity survey" description="Tell us about broadband, mobile signal and the devices in your home. 10 minutes, anonymous, and it shows Access:Hull where help is needed most in Hull.">
 
   <section class="st-hero" aria-labelledby="hs-h">
     <div class="ah-in">
@@ -36,6 +33,7 @@ const cond = (q: Q) => (q.showIf ? JSON.stringify(q.showIf) : undefined);
   <section class="ah-sec" aria-label="Survey">
     <div class="ah-in sv-grid">
       <form class="pq sv hs" id="hs" novalidate>
+        <p class="hp" hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
         <div class="steps" aria-hidden="true">
           <div class="steps-bar"><i id="hs-bar"></i></div>
           <ol class="steps-list" id="hs-steps" style={`grid-template-columns:repeat(${steps.length},minmax(0,1fr))`}>{steps.map((s) => <li>{s.short}</li>)}</ol>
@@ -51,15 +49,15 @@ const cond = (q: Q) => (q.showIf ? JSON.stringify(q.showIf) : undefined);
                 <ul>
                   <li>You can skip any question that isn't needed, or stop at any time.</li>
                   <li>We don't ask for your name or address unless you choose to leave contact details at the end.</li>
-                  <li>We use your postcode only to work out your area. We never publish anything that could identify you, and only show results for groups of 10 or more homes.</li>
-                  <li>Answers are stored securely in the UK and deleted after 3 years. Contact details are kept separately.</li>
+                  <li>If you give your postcode, we only keep the first part (for example HU6 7). We never publish anything that could identify you, and only show results for groups of 10 or more homes.</li>
+                  <li>Answers are stored securely in the UK and deleted after 3 years. Contact details are kept separately and deleted after 12 months.</li>
                   <li>You must be 16 or over to take part. See our <a href="/privacy/">privacy notice</a>.</li>
                 </ul>
               </div>
             )}
             {s.questions.map((q) => {
               const lid = `hs-${q.id}-l`;
-              const label = <span class="gl" id={lid}>{q.q}{q.added && <span class="hs-added" title="Added to the original brief">Added</span>}{q.required && <span class="hs-req"> (needed)</span>}</span>;
+              const label = <span class="gl" id={lid}>{q.q}{q.required && <span class="hs-req"> (needed)</span>}</span>;
               const hint = q.hint && <p class="hint">{q.hint}</p>;
               if (q.type === 'single') return (
                 <div class="grp hs-q" role="radiogroup" aria-labelledby={lid} data-q={q.id} data-cond={cond(q)}>
@@ -107,7 +105,7 @@ const cond = (q: Q) => (q.showIf ? JSON.stringify(q.showIf) : undefined);
                 </div>);
               return (
                 <div class="grp hs-q" data-q={q.id} data-cond={cond(q)}>
-                  <label for={`hs-${q.id}`}>{q.q}{q.added && <span class="hs-added">Added</span>}
+                  <label for={`hs-${q.id}`}>{q.q}
                     <input id={`hs-${q.id}`} name={q.id} type={q.type === 'number' ? 'number' : 'text'} inputmode={q.type === 'number' ? 'decimal' : undefined} placeholder={q.placeholder} autocomplete={q.autocomplete} />
                   </label>
                   {hint}
@@ -134,15 +132,14 @@ const cond = (q: Q) => (q.showIf ? JSON.stringify(q.showIf) : undefined);
         <div class="pq-foot">
           <button class="btn btn-s" type="button" id="hs-prev">Back</button>
           <button class="btn btn-p" type="button" id="hs-next">Continue</button>
-          <button class="btn btn-p" type="submit" id="hs-submit" hidden>Finish (preview)</button>
+          <button class="btn btn-p" type="submit" id="hs-submit" hidden>Send my answers</button>
           <p class="pq-out" id="hs-out" role="status" aria-live="polite"></p>
         </div>
       </form>
       <div class="pq-done" id="hs-done" hidden tabindex="-1">
-        <h2>Thank you. This is where the survey would end.</h2>
-        <p>Preview only: nothing was sent. Here are the answers that would have been saved, so you can check what we'd collect.</p>
-        <dl class="hs-summary" id="hs-summary"></dl>
-        <button type="button" class="btn btn-s" id="hs-again">Start again</button>
+        <h2>Thank you for taking part.</h2>
+        <p id="hs-done-p">Your answers have been saved. They help us decide where devices, SIM cards and free sessions go first.</p>
+        <div class="ah-btns" style="margin-top:18px"><a class="btn btn-p" href="/social-tariffs/">Check for cheaper deals</a><button type="button" class="btn btn-s" id="hs-again">Fill it in for another home</button></div>
       </div>
       <aside class="sv-side" aria-label="About this survey">
         <h2>Why we're asking</h2>

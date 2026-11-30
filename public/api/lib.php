@@ -31,6 +31,7 @@ function ah_db(): PDO {
     $pdo->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;');
     $pdo->exec('CREATE TABLE IF NOT EXISTS responses (id INTEGER PRIMARY KEY, day TEXT NOT NULL, data TEXT NOT NULL)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS help_requests (id INTEGER PRIMARY KEY, created_at TEXT NOT NULL, data TEXT NOT NULL)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS home_responses (id INTEGER PRIMARY KEY, day TEXT NOT NULL, data TEXT NOT NULL)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS submissions (id INTEGER PRIMARY KEY, form TEXT NOT NULL, created_at TEXT NOT NULL, data TEXT NOT NULL)');
     return $pdo;
 }
@@ -39,6 +40,7 @@ function ah_db(): PDO {
 function ah_purge(): void {
     $db = ah_db();
     $db->exec("DELETE FROM help_requests WHERE created_at < datetime('now', '-12 months')");
+    $db->exec("DELETE FROM home_responses WHERE day < date('now', '-36 months')");
     $db->exec("DELETE FROM submissions WHERE form = 'contact' AND created_at < datetime('now', '-24 months')");
     $db->exec("DELETE FROM submissions WHERE form = 'donate-a-device' AND created_at < datetime('now', '-12 months')");
 }
