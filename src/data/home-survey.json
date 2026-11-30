@@ -1,0 +1,112 @@
+{
+ "_note": "Home connectivity questionnaire (preview). Question types: single, multi, select, text, number, textarea, matrix. showIf hides a question unless an earlier answer matches.",
+ "steps": [
+  {
+   "title": "Before you start",
+   "short": "Start",
+   "intro": "We're asking about internet, mobile phones and devices in your home so we can see where help is most needed. It takes about 10 minutes. You can skip any question that isn't marked as needed.",
+   "questions": [
+    { "id": "consent", "type": "single", "required": true, "q": "Are you happy to take part?", "options": ["Yes, I agree to my answers being used as described", "No"] },
+    { "id": "who", "type": "single", "seg": true, "q": "Who are you filling this in for?", "options": ["My own home", "Someone I'm helping"], "hint": "Staff and volunteers: choose \"Someone I'm helping\" and answer with them." }
+   ]
+  },
+  {
+   "title": "About your home",
+   "short": "Your home",
+   "questions": [
+    { "id": "postcode", "type": "text", "q": "What is your postcode?", "placeholder": "For example HU6 7AB", "hint": "We only use this to work out your area. Leave it blank if you'd rather choose your area below.", "autocomplete": "postal-code" },
+    { "id": "ward", "type": "select", "q": "Which area of Hull do you live in?", "wards": true, "hint": "Only needed if you didn't give a postcode." },
+    { "id": "people", "type": "single", "required": true, "q": "Including you, how many people live in your home?", "options": ["1", "2", "3", "4", "5", "6 or more"] },
+    { "id": "under18", "type": "single", "q": "How many of them are under 18?", "options": ["0", "1", "2", "3", "4 or more"] },
+    { "id": "household", "type": "multi", "added": true, "q": "Is anyone in your home...", "options": ["At school, college or university", "Looking for work", "Working from home some or all of the time", "Aged 65 or over", "Living with a disability or long-term health condition", "None of these"] },
+    { "id": "tenure", "type": "single", "added": true, "q": "Is your home...", "options": ["Rented from the council", "Rented from a housing association", "Rented privately", "Owned (with or without a mortgage)", "Supported or temporary housing", "Other"] }
+   ]
+  },
+  {
+   "title": "Home broadband and wifi",
+   "short": "Broadband",
+   "questions": [
+    { "id": "bb", "type": "single", "required": true, "q": "Do you have broadband or wifi at home?", "options": ["Yes, a broadband line (cable or fibre into the home)", "Yes, a 4G/5G home router or mobile wifi \"dongle\"", "Yes, free wifi from my landlord or building", "No, we use mobile phone data only", "No, we have no internet at home at all", "Not sure"] },
+    { "id": "provider", "type": "single", "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "Who is your provider?", "options": ["KCOM / Lightstream", "Connexin", "MS3", "Vodafone", "Sky", "TalkTalk", "BT, EE or Plusnet", "A mobile network's home router", "Other", "Not sure"] },
+    { "id": "bbCost", "type": "single", "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "Roughly how much do you pay each month for home internet?", "hint": "Include a bundled phone line. Leave out TV.", "options": ["Nothing / included in rent", "Under £15", "£15 to £24", "£25 to £34", "£35 to £49", "£50 or more", "Not sure"] },
+    { "id": "bbSocial", "type": "single", "added": true, "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "Is this a social tariff or a discounted deal for people on benefits?", "options": ["Yes", "No", "Not sure"] },
+    { "id": "bbDeal", "type": "single", "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "What kind of deal are you on?", "options": ["In a contract (fixed time)", "Out of contract / rolling monthly", "Pay as you go / no contract", "Not sure"] },
+    { "id": "bbEnds", "type": "single", "added": true, "showIf": { "id": "bbDeal", "in": ["In a contract (fixed time)"] }, "q": "When does your contract end?", "options": ["Within 3 months", "3 to 12 months", "Over 12 months", "Not sure"] },
+    { "id": "bbRise", "type": "single", "added": true, "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "Has your price gone up in the last 12 months?", "options": ["Yes, a little", "Yes, a lot", "No", "Not sure"] },
+    { "id": "bbRate", "type": "matrix", "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "How would you rate your home internet for...", "rows": ["Speed (loading pages, downloads)", "Reliability (not dropping out)", "Wifi reaching all rooms", "Video calls and streaming", "Value for money"], "cols": ["Very good", "Good", "OK", "Poor", "Very poor"] },
+    { "id": "bbFails", "type": "single", "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "How often does your internet stop working or get too slow to use?", "options": ["Never", "A few times a year", "Monthly", "Weekly", "Daily"] },
+    { "id": "bbProblems", "type": "multi", "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "Which problems do you have at the moment?", "options": ["Slow speeds, especially evenings", "Connection drops out", "Wifi doesn't reach some rooms", "Router or equipment faults", "Too many devices for the connection", "Problems with the provider (billing, service, repairs)", "Price too high or rising", "Data limit on a 4G/5G router", "Other", "No problems"] },
+    { "id": "bbContact", "type": "single", "added": true, "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "Have you contacted your provider about a problem in the last 12 months? Was it fixed?", "options": ["Haven't contacted them", "Contacted, fixed", "Contacted, partly fixed", "Contacted, not fixed"] },
+    { "id": "bbSpeed", "type": "number", "showIf": { "id": "bb", "startsWith": "Yes" }, "q": "Optional: run a speed test and type the download speed (Mbps)", "hint": "Use a free checker such as speedtest.net, then type the download number here.", "placeholder": "For example 35" },
+    { "id": "noBbWhy", "type": "multi", "showIf": { "id": "bb", "startsWith": "No" }, "q": "Why don't you have home internet?", "options": ["Too expensive", "Can't pass a credit check or don't want a contract", "Mobile data is enough for us", "Not available or not allowed where I live", "Don't have a device to use it on", "Don't know how to set it up or use it", "Don't need or want it", "Worried about safety, scams or children's use", "Moving soon / temporary housing", "Other"] },
+    { "id": "noBbPast", "type": "single", "showIf": { "id": "bb", "startsWith": "No" }, "q": "Have you had home internet in the past?", "options": ["Yes, stopped in the last 12 months", "Yes, longer ago", "Never"] },
+    { "id": "noBbWant", "type": "single", "showIf": { "id": "bb", "startsWith": "No" }, "q": "If it were affordable, would you like home internet?", "options": ["Yes", "Maybe", "No"] },
+    { "id": "noBbPay", "type": "single", "showIf": { "id": "bb", "startsWith": "No" }, "q": "What is the most you could pay each month for it?", "options": ["Nothing", "Up to £5", "£5 to £10", "£10 to £15", "£15 to £20", "More than £20"] }
+   ]
+  },
+  {
+   "title": "Mobile phone and data",
+   "short": "Mobile",
+   "questions": [
+    { "id": "phone", "type": "single", "required": true, "q": "Do you have a mobile phone?", "options": ["Yes, a smartphone", "Yes, a basic phone (calls and texts only)", "No"] },
+    { "id": "network", "type": "single", "showIf": { "id": "phone", "startsWith": "Yes" }, "q": "Which network are you on?", "hint": "Smaller brands are grouped with the network they use, so we can compare with our mobile signal map.", "options": ["EE", "O2", "Vodafone", "Three", "giffgaff (uses O2)", "Tesco Mobile (uses O2)", "Sky Mobile (uses O2)", "iD Mobile (uses Three)", "Smarty (uses Three)", "Lebara or Voxi (use Vodafone)", "Other", "Not sure"] },
+    { "id": "pay", "type": "single", "showIf": { "id": "phone", "startsWith": "Yes" }, "q": "How do you pay?", "options": ["Pay monthly contract including a phone", "SIM-only contract", "SIM-only rolling monthly", "Pay as you go / top up", "Someone else pays", "Not sure"] },
+    { "id": "mobCost", "type": "single", "showIf": { "id": "phone", "startsWith": "Yes" }, "q": "Roughly how much do you spend on your mobile each month?", "options": ["Under £5", "£5 to £9", "£10 to £19", "£20 to £29", "£30 to £49", "£50 or more", "Not sure"] },
+    { "id": "data", "type": "single", "showIf": { "id": "phone", "in": ["Yes, a smartphone"] }, "q": "How much data do you get each month?", "options": ["Under 5GB", "5 to 20GB", "20 to 50GB", "Over 50GB", "Unlimited", "Not sure"] },
+    { "id": "runOut", "type": "single", "showIf": { "id": "phone", "startsWith": "Yes" }, "q": "How often do you run out of data or credit before the month ends?", "options": ["Never", "Sometimes", "Most months", "Every month"] },
+    { "id": "signal", "type": "matrix", "showIf": { "id": "phone", "startsWith": "Yes" }, "q": "How is your mobile signal...", "rows": ["Inside your home", "Outside, near your home", "Around Hull generally"], "cols": ["Very good", "Good", "Patchy", "Poor", "None"] },
+    { "id": "signalStops", "type": "multi", "added": true, "showIf": { "id": "phone", "startsWith": "Yes" }, "q": "Does poor signal at home stop you doing any of these?", "options": ["Making or receiving calls", "Using mobile data", "Getting bank or GP security codes by text", "Using the phone as a hotspot for other devices", "None of these"] },
+    { "id": "hotspot", "type": "single", "showIf": { "id": "phone", "in": ["Yes, a smartphone"] }, "q": "Do you use your phone as a hotspot to get other devices online?", "options": ["Often", "Sometimes", "Never"] },
+    { "id": "tariffs", "type": "single", "q": "Before today, had you heard of social tariffs, the cheaper broadband and mobile deals for people on certain benefits?", "options": ["Yes, and I use one", "Yes, but I don't use one", "No, never heard of them"] },
+    { "id": "dealHelp", "type": "single", "added": true, "seg": true, "q": "Would you like help to check if you could get a cheaper broadband or mobile deal?", "options": ["Yes", "No"] }
+   ]
+  },
+  {
+   "title": "Devices in your home",
+   "short": "Devices",
+   "questions": [
+    { "id": "devCount", "type": "matrix", "q": "How many of these that can go online are in your home?", "rows": ["Smartphone", "Laptop", "Desktop computer", "Tablet (for example iPad)", "Chromebook", "Smart TV, games console or streaming stick", "Smart speaker (for example Alexa)"], "cols": ["0", "1", "2", "3", "4+"] },
+    { "id": "devAge", "type": "single", "q": "Roughly how old is the main laptop, computer or tablet?", "options": ["Under 2 years", "2 to 4 years", "5 to 7 years", "Over 7 years", "Don't have one", "Not sure"] },
+    { "id": "devLoan", "type": "single", "q": "Is any device on loan from school, work or a charity?", "options": ["Yes", "No"] },
+    { "id": "devShare", "type": "single", "q": "Do people have to share devices?", "options": ["No, everyone who needs one has their own", "Yes, and sometimes this causes problems", "Yes, and it often stops someone doing what they need (like homework or job applications)"] },
+    { "id": "devNeed", "type": "multi", "q": "Does anyone in your home need a laptop or tablet they don't have, for...", "options": ["School or college work", "Looking for or applying for jobs", "Working from home", "Health appointments or managing a condition", "Benefits, Universal Credit or council services", "Keeping in touch with family", "No one needs one"] },
+    { "id": "devFaults", "type": "multi", "added": true, "q": "Is anything wrong with the devices you have?", "options": ["Too slow", "Battery won't hold charge", "Cracked screen", "No longer gets updates", "Not enough storage", "Missing charger or keyboard", "Nothing wrong"] },
+    { "id": "devDonate", "type": "single", "added": true, "q": "Do you have any old phones, laptops or tablets you no longer use?", "options": ["Yes, and I'd donate them to Access:Hull", "Yes, but I'd keep them", "No"] }
+   ]
+  },
+  {
+   "title": "Skills and confidence",
+   "short": "Skills",
+   "questions": [
+    { "id": "conf", "type": "matrix", "added": true, "q": "How confident do you feel doing these online?", "rows": ["Sending emails and messages", "Spotting scams and staying safe", "Online banking or paying bills", "Booking GP or NHS appointments", "Universal Credit or council services", "Searching and applying for jobs", "Helping children with online schoolwork", "Setting up wifi or a new device"], "cols": ["Very", "Fairly", "Not confident", "Can't do it", "Not needed"] },
+    { "id": "stopped", "type": "multi", "added": true, "q": "In the last 12 months, has a lack of internet, data or a device stopped anyone at home from...", "options": ["Doing schoolwork", "Applying for jobs", "Getting a cheaper deal on bills", "Seeing a doctor or getting a prescription", "Claiming benefits", "None of these"] },
+    { "id": "helpFrom", "type": "single", "added": true, "q": "Who do you usually ask for help with technology?", "options": ["Family or friends", "Library or community centre", "Online guides", "Paid help", "No one"] },
+    { "id": "sessions", "type": "multi", "added": true, "q": "Would anyone in your home come to a free, friendly session on...", "options": ["Getting started", "Staying safe online", "Money and bills online", "The NHS App", "Job hunting", "Helping kids online", "Not interested"] },
+    { "id": "when", "type": "multi", "added": true, "q": "When could you come?", "options": ["Weekday daytime", "Weekday evening", "Weekend"] }
+   ]
+  },
+  {
+   "title": "Costs and support",
+   "short": "Costs",
+   "questions": [
+    { "id": "tradeoffs", "type": "multi", "added": true, "q": "In the last 12 months, have you had to do any of these to stay connected?", "options": ["Cut back on food, heating or other essentials", "Missed or been late with a broadband or phone bill", "Gone without data or credit for a few days or more", "Cancelled broadband", "Used free wifi (library, café etc.) because we had none at home", "None of these"] },
+    { "id": "benefits", "type": "multi", "added": true, "q": "Does anyone in your home get any of these?", "hint": "Only used to check who could get a social tariff.", "options": ["Universal Credit", "Pension Credit", "Income-based JSA or ESA", "PIP or Disability Living Allowance", "Housing Benefit or Council Tax Support", "None of these", "Prefer not to say"] },
+    { "id": "bestHelp", "type": "multi", "max": 2, "added": true, "q": "Which help would make the biggest difference to your home? Pick up to 2.", "options": ["A free or low-cost laptop or tablet", "A free SIM card with data", "Help switching to a cheaper broadband or mobile deal", "Better wifi around the house", "Learning new skills or staying safe online", "Help setting up a device", "We don't need help"] }
+   ]
+  },
+  {
+   "title": "About you (optional)",
+   "short": "About you",
+   "intro": "These questions help us check we're reaching everyone. Skip any you like.",
+   "questions": [
+    { "id": "age", "type": "single", "q": "Your age", "options": ["16–24", "25–34", "35–49", "50–64", "65–74", "75 or over", "Prefer not to say"] },
+    { "id": "gender", "type": "single", "q": "Your gender", "options": ["Woman", "Man", "In another way", "Prefer not to say"] },
+    { "id": "ethnicity", "type": "single", "q": "Your ethnic group", "options": ["White", "Mixed or multiple ethnic groups", "Asian or Asian British", "Black, Black British, Caribbean or African", "Other ethnic group", "Prefer not to say"] },
+    { "id": "english", "type": "single", "q": "Is English your first language?", "options": ["Yes", "No", "Prefer not to say"] },
+    { "id": "work", "type": "single", "q": "Your work situation", "options": ["Working full time", "Working part time", "Self-employed", "Looking for work", "Unable to work due to health", "Retired", "Student", "Carer", "Prefer not to say"] },
+    { "id": "more", "type": "textarea", "q": "Is there anything else you'd like to tell us about getting online at home?", "hint": "Please don't include personal details." },
+    { "id": "contactMe", "type": "single", "seg": true, "q": "Would you like us to contact you about help or free sessions?", "options": ["Yes, please", "No, thanks"], "hint": "Contact details are stored separately from your answers." }
+   ]
+  }
+ ]
+}

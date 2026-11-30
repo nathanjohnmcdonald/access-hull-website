@@ -1,0 +1,161 @@
+---
+// PREVIEW: home connectivity questionnaire. Not linked from the menu, hidden from search,
+// and answers are not sent anywhere yet. Questions live in src/data/home-survey.json.
+import Base from '../layouts/Base.astro';
+import hs from '../data/home-survey.json';
+import wards from '../data/wards.json';
+import sv from '../data/survey.json';
+
+type Q = {
+  id: string; type: string; q: string; options?: string[]; rows?: string[]; cols?: string[];
+  hint?: string; placeholder?: string; autocomplete?: string; required?: boolean; added?: boolean;
+  seg?: boolean; wards?: boolean; max?: number; showIf?: { id: string; in?: string[]; startsWith?: string };
+};
+const steps = hs.steps as { title: string; short: string; intro?: string; questions: Q[] }[];
+const wardList = [...wards, ...sv.extra_wards];
+const total = steps.reduce((n, s) => n + s.questions.length, 0);
+const cond = (q: Q) => (q.showIf ? JSON.stringify(q.showIf) : undefined);
+---
+<Base title="Home connectivity survey (preview)" noindex description="Preview of the Access:Hull home connectivity questionnaire: broadband, mobile signal and devices in Hull homes.">
+
+  <div class="hs-banner" role="note"><div class="ah-in"><b>Preview only.</b> This survey isn't live yet and answers aren't saved. It's here so we can check the questions and how it feels to fill in.</div></div>
+
+  <section class="st-hero" aria-labelledby="hs-h">
+    <div class="ah-in">
+      <p class="ah-eyebrow">Home connectivity survey</p>
+      <h1 id="hs-h">How connected is your home?</h1>
+      <p class="lead">Tell us about your broadband, your mobile signal and the devices in your home. Your answers show us where in Hull help is needed most, from free devices to cheaper deals.</p>
+      <ul class="st-facts">
+        <li><b>10 min</b><span>{steps.length} short steps</span></li>
+        <li><b>{total}</b><span>questions at most; you'll only see the ones that apply</span></li>
+        <li><b>Anonymous</b><span>unless you ask us to contact you</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="ah-sec" aria-label="Survey">
+    <div class="ah-in sv-grid">
+      <form class="pq sv hs" id="hs" novalidate>
+        <div class="steps" aria-hidden="true">
+          <div class="steps-bar"><i id="hs-bar"></i></div>
+          <ol class="steps-list" id="hs-steps" style={`grid-template-columns:repeat(${steps.length},minmax(0,1fr))`}>{steps.map((s) => <li>{s.short}</li>)}</ol>
+        </div>
+        <p class="steps-sr" id="hs-stepinfo" aria-live="polite"></p>
+
+        {steps.map((s, si) => (
+          <fieldset class="step" data-step={si} hidden={si > 0}>
+            <legend>{s.title}</legend>
+            {s.intro && <p class="hint hs-intro">{s.intro}</p>}
+            {si === 0 && (
+              <div class="hs-privacy">
+                <ul>
+                  <li>You can skip any question that isn't needed, or stop at any time.</li>
+                  <li>We don't ask for your name or address unless you choose to leave contact details at the end.</li>
+                  <li>We use your postcode only to work out your area. We never publish anything that could identify you, and only show results for groups of 10 or more homes.</li>
+                  <li>Answers are stored securely in the UK and deleted after 3 years. Contact details are kept separately.</li>
+                  <li>You must be 16 or over to take part. See our <a href="/privacy/">privacy notice</a>.</li>
+                </ul>
+              </div>
+            )}
+            {s.questions.map((q) => {
+              const lid = `hs-${q.id}-l`;
+              const label = <span class="gl" id={lid}>{q.q}{q.added && <span class="hs-added" title="Added to the original brief">Added</span>}{q.required && <span class="hs-req"> (needed)</span>}</span>;
+              const hint = q.hint && <p class="hint">{q.hint}</p>;
+              if (q.type === 'single') return (
+                <div class="grp hs-q" role="radiogroup" aria-labelledby={lid} data-q={q.id} data-cond={cond(q)}>
+                  {label}
+                  <div class={q.seg ? 'seg' : 'chips sv-chips'} data-name={q.id} data-required={q.required ? '1' : undefined}>
+                    {q.options!.map((v) => q.seg
+                      ? <label><input type="radio" name={q.id} value={v} /> {v}</label>
+                      : <label class="chip-c"><input type="radio" name={q.id} value={v} />{v}</label>)}
+                  </div>
+                  {hint}
+                </div>);
+              if (q.type === 'multi') return (
+                <div class="grp hs-q" data-q={q.id} data-cond={cond(q)}>
+                  {label}
+                  <div class="checks sv-chk" data-name={q.id} data-max={q.max}>
+                    {q.options!.map((v) => <label><input type="checkbox" name={q.id} value={v} /> {v}</label>)}
+                  </div>
+                  {hint || (!q.max && <p class="hint">Choose all that apply.</p>)}
+                </div>);
+              if (q.type === 'matrix') return (
+                <div class="grp hs-q" data-q={q.id} data-cond={cond(q)}>
+                  {label}
+                  <div class="sv-matrix hs-matrix" style={`--mc:${q.cols!.length}`} role="group" aria-labelledby={lid}>
+                    <div class="sv-mrow sv-mhead" aria-hidden="true"><span></span>{q.cols!.map((c) => <span>{c}</span>)}</div>
+                    {q.rows!.map((r, ri) => (
+                      <div class="sv-mrow" role="radiogroup" aria-label={r}>
+                        <span class="sv-mt">{r}</span>
+                        {q.cols!.map((c) => <label class="sv-mc"><input type="radio" name={`${q.id}_${ri}`} value={c} aria-label={`${r}: ${c}`} /><span>{c}</span></label>)}
+                      </div>
+                    ))}
+                  </div>
+                  {hint}
+                </div>);
+              if (q.type === 'select') return (
+                <div class="grp hs-q" data-q={q.id} data-cond={cond(q)}>
+                  <label for={`hs-${q.id}`}>{q.q}
+                    <select id={`hs-${q.id}`} name={q.id}><option value="">Choose an area</option>{wardList.map((w) => <option>{w}</option>)}</select>
+                  </label>
+                  {hint}
+                </div>);
+              if (q.type === 'textarea') return (
+                <div class="grp hs-q" data-q={q.id} data-cond={cond(q)}>
+                  <label for={`hs-${q.id}`}>{q.q}<textarea id={`hs-${q.id}`} name={q.id} rows="3"></textarea></label>
+                  {hint}
+                </div>);
+              return (
+                <div class="grp hs-q" data-q={q.id} data-cond={cond(q)}>
+                  <label for={`hs-${q.id}`}>{q.q}{q.added && <span class="hs-added">Added</span>}
+                    <input id={`hs-${q.id}`} name={q.id} type={q.type === 'number' ? 'number' : 'text'} inputmode={q.type === 'number' ? 'decimal' : undefined} placeholder={q.placeholder} autocomplete={q.autocomplete} />
+                  </label>
+                  {hint}
+                </div>);
+            })}
+            {si === steps.length - 1 && (
+              <div class="sv-help" id="hs-contact" hidden>
+                <div class="sv-contact">
+                  <p class="sv-cnote">We only ask for these so we can contact you. They're stored separately from your survey answers and never shown in the results.</p>
+                  <div class="row2">
+                    <label for="hs-name">First name<input id="hs-name" autocomplete="given-name"></label>
+                    <label for="hs-time">Best time to contact you
+                      <select id="hs-time"><option value="">Any time</option>{sv.single.bestTime.map((t) => <option>{t}</option>)}</select></label>
+                    <label for="hs-phone">Phone<input id="hs-phone" type="tel" autocomplete="tel"></label>
+                    <label for="hs-email">Email<input id="hs-email" type="email" autocomplete="email"></label>
+                  </div>
+                  <label class="consent"><input type="checkbox" id="hs-consent"> I'm happy for Access:Hull to contact me about getting help.</label>
+                </div>
+              </div>
+            )}
+          </fieldset>
+        ))}
+
+        <div class="pq-foot">
+          <button class="btn btn-s" type="button" id="hs-prev">Back</button>
+          <button class="btn btn-p" type="button" id="hs-next">Continue</button>
+          <button class="btn btn-p" type="submit" id="hs-submit" hidden>Finish (preview)</button>
+          <p class="pq-out" id="hs-out" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="pq-done" id="hs-done" hidden tabindex="-1">
+        <h2>Thank you. This is where the survey would end.</h2>
+        <p>Preview only: nothing was sent. Here are the answers that would have been saved, so you can check what we'd collect.</p>
+        <dl class="hs-summary" id="hs-summary"></dl>
+        <button type="button" class="btn btn-s" id="hs-again">Start again</button>
+      </div>
+      <aside class="sv-side" aria-label="About this survey">
+        <h2>Why we're asking</h2>
+        <p>Official data shows where digital exclusion is likely. This survey tells us what's really happening inside homes: who's paying what, where the signal drops, and who's sharing one old phone.</p>
+        <h2>How we'll use it</h2>
+        <ul>
+          <li>Answers are matched to your ward and compared with our <a href="/mobile-signal/">mobile signal map</a>.</li>
+          <li>Only totals are shown, never individual answers.</li>
+          <li>It decides where devices, SIM cards and free sessions go first.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <script slot="scripts" is:inline src="/js/home-survey.js"></script>
+</Base>
